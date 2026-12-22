@@ -1,0 +1,114 @@
+import sqlite3
+from pathlib import Path
+
+from flask import Flask, abort, render_template, request
+
+app = Flask(__name__)
+DB_PATH = Path(__file__).resolve().parent / "citacion.db"
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _like_contiene(texto):
+    """Prepara un texto para buscarlo dentro de otro, sin usar % ni _ como comodines."""
+    seguro = texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{seguro}%"
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/resultados")
+def resultados():
+    conn = get_db()
+    try:
+        if "dni" in request.args:
+            modo = "dni"
+            consulta = request.args.get("dni", "").strip()
+            dni = "".join(consulta.split()).upper()
+            if dni:
+                pacientes = conn.execute(
+                    """
+                    SELECT id, nombre, apellido_1, apellido_2, dni, fecha_nacimiento
+                    FROM pacientes
+                    WHERE UPPER(REPLACE(dni, ' ', '')) = ?
+                    ORDER BY apellido_1, apellido_2, nombre
+                    """,
+                    (dni,),
+                ).fetchall()
+            else:
+                pacientes = []
+        elif "nombre" in request.args:
+            modo = "nombre"
+            consulta = request.args.get("nombre", "").strip()
+            palabras = consulta.split()
+            if palabras:
+                filtros = " AND ".join(
+                    ["(nombre || ' ' || apellido_1 || ' ' || apellido_2) LIKE ? ESCAPE '\\'"]
+                    * len(palabras)
+                )
+                pacientes = conn.execute(
+                    f"""
+                    SELECT id, nombre, apellido_1, apellido_2, dni, fecha_nacimiento
+                    FROM pacientes
+                    WHERE {filtros}
+                    ORDER BY apellido_1, apellido_2, nombre, dni
+                    """,
+                    tuple(_like_contiene(palabra) for palabra in palabras),
+                ).fetchall()
+            else:
+                pacientes = []
+        else:
+            modo = ""
+            consulta = ""
+            pacientes = []
+    finally:
+        conn.close()
+
+    return render_template(
+        "resultados.html",
+        modo=modo,
+        consulta=consulta,
+        pacientes=pacientes,
+    )
+
+
+@app.route("/paciente/<int:paciente_id>")
+def paciente(paciente_id):
+    conn = get_db()
+    try:
+        ficha = conn.execute(
+            """
+            SELECT id, nombre, apellido_1, apellido_2, dni, fecha_nacimiento
+            FROM pacientes
+            WHERE id = ?
+            """,
+            (paciente_id,),
+        ).fetchone()
+        if ficha is None:
+            abort(404)
+
+        citas = conn.execute(
+            """
+            SELECT c.fecha, c.hora, c.servicio, c.tipo_cita, pr.nombre_medico
+            FROM citas c
+            JOIN profesionales pr ON pr.id = c.profesional_id
+            WHERE c.paciente_id = ?
+            ORDER BY c.fecha DESC, c.hora DESC
+            """,
+            (paciente_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    return render_template("paciente.html", paciente=ficha, citas=citas)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

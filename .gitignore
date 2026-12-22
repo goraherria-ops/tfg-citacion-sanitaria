@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+.vscode/
+.DS_Store
+Thumbs.db
+database.db
+citaciones.db

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Buscador de pacientes</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; max-width: 800px; }
+    .bloque { border: 1px solid #ccc; padding: 16px; margin-bottom: 24px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; }
+    input { padding: 8px; width: 280px; }
+    button { padding: 8px 12px; }
+  </style>
+</head>
+<body>
+  <h1>Buscador de pacientes</h1>
+  <p>Datos ficticios. Elige una de las dos búsquedas.</p>
+
+  <section class="bloque">
+    <h2>Buscar por DNI</h2>
+    <form method="get" action="{{ url_for('resultados') }}">
+      <label for="dni">DNI</label>
+      <input id="dni" type="text" name="dni" placeholder="Por ejemplo, 45154215D">
+      <button type="submit">Buscar</button>
+    </form>
+  </section>
+
+  <section class="bloque">
+    <h2>Buscar por nombre y apellidos</h2>
+    <form method="get" action="{{ url_for('resultados') }}">
+      <label for="nombre">Nombre y apellidos</label>
+      <input id="nombre" type="text" name="nombre" placeholder="Por ejemplo, Manuel González">
+      <button type="submit">Buscar</button>
+    </form>
+  </section>
+</body>
+</html>

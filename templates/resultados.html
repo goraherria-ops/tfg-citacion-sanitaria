@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Resultados de la búsqueda</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; max-width: 900px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0 24px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <h1>Resultados</h1>
+  <p><a href="{{ url_for('index') }}">Volver al buscador</a></p>
+
+  {% if not modo %}
+    <p>Haz una búsqueda desde el buscador.</p>
+  {% elif not consulta %}
+    <p>Escribe un DNI o un nombre para buscar.</p>
+  {% elif pacientes|length == 0 %}
+    <p>No hay ningún paciente con esa búsqueda.</p>
+  {% else %}
+    <table>
+      <tr>
+        <th>NOMBRE Y APELLIDOS</th>
+        <th>DNI</th>
+        <th>FECHA NACIMIENTO</th>
+        <th></th>
+      </tr>
+      {% for p in pacientes %}
+      <tr>
+        <td>{{ p.nombre }} {{ p.apellido_1 }} {{ p.apellido_2 }}</td>
+        <td>{{ p.dni }}</td>
+        <td>{{ p.fecha_nacimiento }}</td>
+        <td><a href="{{ url_for('paciente', paciente_id=p.id) }}">Ver -&gt;</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</body>
+</html>
