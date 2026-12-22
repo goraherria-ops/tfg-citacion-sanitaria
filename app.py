@@ -113,26 +113,34 @@ def resultados():
         consulta=consulta,
         pacientes=pacientes,
     )
+
 @app.route("/paciente/<int:paciente_id>")
 def paciente(paciente_id):
     conn = get_db()
     try:
-        ficha = conn.execute(
+        paciente_row = conn.execute(
             """
-            SELECT id, nombre, apellido_1, apellido_2, dni, fecha_nacimiento
+            SELECT id, nombre, apellido_1, apellido_2, fecha_nacimiento, dni,
+                   telefono_1, telefono_2, direccion
             FROM pacientes
             WHERE id = ?
             """,
             (paciente_id,),
         ).fetchone()
-        if ficha is None:
+
+        if paciente_row is None:
             abort(404)
 
         citas = conn.execute(
-            """
-            SELECT c.fecha, c.hora, c.servicio, c.tipo_cita, pr.nombre_medico
+          """
+            SELECT
+                c.fecha,
+                c.hora,
+                c.servicio,
+                COALESCE(pr.nombre_medico, CAST(c.profesional_id AS TEXT)) AS nombre_medico,
+                c.tipo_cita
             FROM citas c
-            JOIN profesionales pr ON pr.id = c.profesional_id
+            LEFT JOIN profesionales pr ON pr.id = c.profesional_id
             WHERE c.paciente_id = ?
             ORDER BY c.fecha DESC, c.hora DESC
             """,
@@ -141,7 +149,7 @@ def paciente(paciente_id):
     finally:
         conn.close()
 
-    return render_template("paciente.html", paciente=ficha, citas=citas)
+    return render_template("paciente.html", paciente=paciente_row, citas=citas)
 
 
 if __name__ == "__main__":

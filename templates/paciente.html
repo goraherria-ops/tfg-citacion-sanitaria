@@ -3,43 +3,75 @@
 <head>
   <meta charset="utf-8">
   <title>Ficha del paciente</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 24px; max-width: 900px; }
-    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    th { background: #f3f4f6; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-  <h1>Ficha del paciente</h1>
-  <p><a href="{{ url_for('index') }}">Volver al buscador</a></p>
+  <div class="top-bar">
+    <a href="{{ url_for('index') }}">Volver al buscador</a>
+  </div>
 
-  <p><strong>Nombre y apellidos:</strong> {{ paciente.nombre }} {{ paciente.apellido_1 }} {{ paciente.apellido_2 }}</p>
-  <p><strong>DNI:</strong> {{ paciente.dni }}</p>
-  <p><strong>Fecha de nacimiento:</strong> {{ paciente.fecha_nacimiento }}</p>
+  <section class="ficha-paciente">
+    <h1>Ficha Paciente</h1>
 
-  <h2>Citas</h2>
-  {% if citas %}
-  <table>
-    <tr>
-      <th>Fecha</th>
-      <th>Hora</th>
-      <th>Servicio</th>
-      <th>Médico</th>
-      <th>Tipo</th>
-    </tr>
-    {% for c in citas %}
-    <tr>
-      <td>{{ c.fecha }}</td>
-      <td>{{ c.hora }}</td>
-      <td>{{ c.servicio }}</td>
-      <td>{{ c.nombre_medico }}</td>
-      <td>{{ c.tipo_cita }}</td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}
-  <p>Este paciente no tiene citas.</p>
-  {% endif %}
+    <div class="ficha-grid">
+      <div class="campo">
+        <span class="etiqueta">Nombre</span>
+        <div class="valor">{{ paciente.nombre }}</div>
+      </div>
+      <div class="campo">
+        <span class="etiqueta">Apellidos</span>
+        <div class="valor">{{ paciente.apellido_1 }} {{ paciente.apellido_2 or '' }}</div>
+      </div>
+      <div class="campo">
+        <span class="etiqueta">Fecha nacimiento</span>
+        <div class="valor">{{ paciente.fecha_nacimiento }}</div>
+      </div>
+      <div class="campo">
+        <span class="etiqueta">DNI</span>
+        <div class="valor">{{ paciente.dni }}</div>
+      </div>
+
+      <div class="campo">
+        <span class="etiqueta">Teléfono 1</span>
+        <div class="valor">{{ paciente.telefono_1 or '-' }}</div>
+      </div>
+      <div class="campo">
+        <span class="etiqueta">Teléfono 2</span>
+        <div class="valor">{{ paciente.telefono_2 or '-' }}</div>
+      </div>
+      <div class="campo campo-ancho">
+        <span class="etiqueta">Dirección</span>
+        <div class="valor">{{ paciente.direccion or '-' }}</div>
+      </div>
+    </div>
+
+    <h2>Historial</h2>
+    {% if citas %}
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Servicio</th>
+          <th>Médico</th>
+          <th>Tipo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in citas %}
+        <tr>
+          <td>{{ c.fecha }}</td>
+          <td>{{ c.hora }}</td>
+          <td>{{ c.servicio }}</td>
+          <td>{{ c.nombre_medico }}</td>
+          <td>{{ c.tipo_cita }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Este paciente no tiene citas.</p>
+    {% endif %}
+  </section>
 </body>
 </html>

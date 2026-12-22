@@ -1,0 +1,74 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 24px;
+  max-width: 960px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.top-bar {
+  margin-bottom: 14px;
+}
+
+.ficha-paciente {
+  background: #0b3c7d;
+  color: #fff;
+  padding: 24px;
+  border-radius: 6px;
+}
+
+.ficha-paciente h1 {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 14px 18px;
+  margin-bottom: 24px;
+}
+
+.campo-ancho {
+  grid-column: span 2;
+}
+
+.etiqueta {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  opacity: 0.9;
+}
+
+.valor {
+  background: #fff;
+  color: #111;
+  padding: 6px 10px;
+  border-radius: 3px;
+  font-weight: 500;
+  min-height: 18px;
+}
+
+.ficha-paciente h2 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fff;
+  color: #111;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 8px;
+  text-align: left;
+}
+
+th {
+  background: #2c4d75;
+  color: #fff;
+  font-size: 0.85rem;
+}
