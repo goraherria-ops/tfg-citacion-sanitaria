@@ -1,4 +1,5 @@
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 from flask import Flask, abort, render_template, request
@@ -18,6 +19,7 @@ def _like_contiene(texto):
     seguro = texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{seguro}%"
 
+#Para que al buscar no haga falta meter Letra de DNI
 def _normalizar_dni(valor):
     """Quita espacios, guiones y puntos, y devuelve (dni_limpio, sin_letra_final)."""
     limpio = "".join(ch for ch in valor.upper() if ch.isalnum())
@@ -26,6 +28,15 @@ def _normalizar_dni(valor):
     else:
         sin_letra = limpio
     return limpio, sin_letra
+
+#Para que al buscar no diferencie entre: v/b, mayus/minus y tílde
+def _normalizar_texto_busqueda(texto: str) -> str:
+    if not texto:
+        return ""
+    texto = texto.strip().lower()
+    texto_nfd = unicodedata.normalize("NFD", texto)
+    sin_tildes = "".join(ch for ch in texto_nfd if unicodedata.category(ch) != "Mn")
+    return sin_tildes.replace("v", "b")
 
 @app.route("/")
 def index():
@@ -66,21 +77,27 @@ def resultados():
         elif "nombre" in request.args:
             modo = "nombre"
             consulta = request.args.get("nombre", "").strip()
-            palabras = consulta.split()
+            palabras = [_normalizar_texto_busqueda(p) for p in consulta.split()]
+            palabras = [p for p in palabras if p]
             if palabras:
-                filtros = " AND ".join(
-                    ["(nombre || ' ' || apellido_1 || ' ' || apellido_2) LIKE ? ESCAPE '\\'"]
-                    * len(palabras)
-                )
-                pacientes = conn.execute(
-                    f"""
+                filas = conn.execute(
+                    """
                     SELECT id, nombre, apellido_1, apellido_2, dni, fecha_nacimiento
                     FROM pacientes
-                    WHERE {filtros}
                     ORDER BY apellido_1, apellido_2, nombre, dni
-                    """,
-                    tuple(_like_contiene(palabra) for palabra in palabras),
+                    """
                 ).fetchall()
+                pacientes = [
+                    p
+                    for p in filas
+                    if all(
+                        palabra
+                        in _normalizar_texto_busqueda(
+                            f"{p['nombre'] or ''} {p['apellido_1'] or ''} {p['apellido_2'] or ''}"
+                        )
+                        for palabra in palabras
+                    )
+                ]
             else:
                 pacientes = []
         else:
@@ -96,7 +113,6 @@ def resultados():
         consulta=consulta,
         pacientes=pacientes,
     )
-
 @app.route("/paciente/<int:paciente_id>")
 def paciente(paciente_id):
     conn = get_db()
