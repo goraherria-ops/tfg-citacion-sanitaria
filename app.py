@@ -18,6 +18,14 @@ def _like_contiene(texto):
     seguro = texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{seguro}%"
 
+def _normalizar_dni(valor):
+    """Quita espacios, guiones y puntos, y devuelve (dni_limpio, sin_letra_final)."""
+    limpio = "".join(ch for ch in valor.upper() if ch.isalnum())
+    if len(limpio) >= 2 and limpio[-1].isalpha():
+        sin_letra = limpio[:-1]
+    else:
+        sin_letra = limpio
+    return limpio, sin_letra
 
 @app.route("/")
 def index():
@@ -31,16 +39,27 @@ def resultados():
         if "dni" in request.args:
             modo = "dni"
             consulta = request.args.get("dni", "").strip()
-            dni = "".join(consulta.split()).upper()
+            dni, dni_sin_letra = _normalizar_dni(consulta)
             if dni:
+                patron_sin_letra = (
+                    dni_sin_letra.replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_")
+                    + "_"
+                )
                 pacientes = conn.execute(
                     """
                     SELECT id, nombre, apellido_1, apellido_2, dni, fecha_nacimiento
                     FROM pacientes
-                    WHERE UPPER(REPLACE(dni, ' ', '')) = ?
+                    WHERE
+                        UPPER(REPLACE(REPLACE(REPLACE(dni, ' ', ''), '-', ''), '.', '')) = ?
+                        OR (
+                            ? != ''
+                            AND UPPER(REPLACE(REPLACE(REPLACE(dni, ' ', ''), '-', ''), '.', '')) LIKE ? ESCAPE '\\'
+                        )
                     ORDER BY apellido_1, apellido_2, nombre
                     """,
-                    (dni,),
+                    (dni, dni_sin_letra, patron_sin_letra),
                 ).fetchall()
             else:
                 pacientes = []
@@ -77,7 +96,6 @@ def resultados():
         consulta=consulta,
         pacientes=pacientes,
     )
-
 
 @app.route("/paciente/<int:paciente_id>")
 def paciente(paciente_id):
