@@ -69,7 +69,7 @@ def init_db():
     if cur.execute("SELECT COUNT(*) FROM profesionales").fetchone()[0] == 0:
         profesionales = [
             ("Dermatología", "Dra. López"),
-            ("Dermatología", "Dra. Jimenez"),
+            ("Dermatología", "Dra. Jiménez"),
             ("Dermatología", "Dr. Alonso"),
             ("Respiratorio", "Dr. Salgado"),
             ("Respiratorio", "Dra. Gil"),
